@@ -1,4 +1,4 @@
-// Hero image sets for the server render, plus the slab texture the scroll transition loads.
+// Hero image sets for the server render.
 // Desktop is the full 16:9 frame; phones in portrait get their own crop of the same photo.
 // The island cut-out is the same photo's pixels (with alpha), cropped to the island's box.
 
@@ -28,4 +28,3 @@ export function islandPicture(f, { eager = false } = {}) {
 </picture>`
 }
 
-export const slabSrcset = (f) => `/img/slab-${f}-900.avif 900w, /img/slab-${f}-1800.avif 1800w`

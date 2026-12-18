@@ -2,7 +2,7 @@
 
 Marketing site for August KC: custom kitchens, countertops and closets in Toronto and the GTA.
 
-Static [Astro](https://astro.build) build. No UI framework and no animation library: the page is HTML and CSS, plus one small script (about 4 KB gzipped) for the menu, the contact form and a fallback for the scroll transition.
+Static [Astro](https://astro.build) build. No UI framework and no animation library: the page is HTML and CSS, plus one small script (about 2 KB gzipped) for the menu, the contact form, the sticky phone CTA and the carousel buttons.
 
 ## Commands
 
@@ -21,7 +21,7 @@ src/
   layouts/      Base (head, meta, preloads) and Legal
   components/   Header, Hero, Jobs (Our work), Work (Our mission), Services, CtaBand, Contact, Footer
   data/site.js  Business details, services, nav: edit content here
-  lib/          Hero and slab image markup
+  lib/          Hero image markup
   scripts/      site.js, the only client script
   styles/       global.css: fonts, tokens, buttons, shared type
 public/
@@ -33,7 +33,7 @@ public/
 
 The kitchen photo, the real `<h1>` and a cut-out of the island share one "stage" sized like `object-fit: cover`, using container query units. The island covers the lower part of "Kitchens" at every viewport size without JavaScript.
 
-The countertop slab that rises over the hero on scroll is a CSS scroll-driven animation (`view-timeline`). It animates only `transform` and `opacity`. It is off when the visitor prefers reduced motion and on devices with 2 or fewer cores or 2 GB or less of memory. Browsers without scroll-driven animations get a small `requestAnimationFrame` fallback.
+Sections fade up as they enter the viewport, using CSS scroll-driven animations (`animation-timeline: view()`) on `transform` and `opacity` only. Browsers without support, and visitors who prefer reduced motion, see the content without the fade. No JavaScript runs on scroll.
 
 ## Before going live
 

@@ -71,9 +71,7 @@
   --veil: linear-gradient(90deg, rgb(9 14 12 / 0.72) 0%, rgb(9 14 12 / 0.46) 38%, rgb(9 14 12 / 0.12) 62%, rgb(9 14 12 / 0) 78%);
   --veil-bottom: linear-gradient(to top, rgb(9 14 12 / 0.86) 0%, rgb(9 14 12 / 0.5) 26%, rgb(9 14 12 / 0) 52%);
   --panel: rgb(17 26 22 / 0.86);
-  --edge-top: #8d8983;
-  --edge-face: #3b3936;
-  --slab-base: #3a3a38;
+  --hero-base: #3a3a38; /* hero background while the photo loads */
 }
 
 :root {

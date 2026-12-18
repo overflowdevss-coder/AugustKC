@@ -1,76 +1,8 @@
 // The only client JavaScript on the site (~4 KB). Everything here is an interaction;
-// layout, type and scroll effects are HTML and CSS.
-import { slabSrcset } from '../lib/hero-images.js'
-
-const root = document.documentElement
+// layout, type and the reveal-on-scroll effects are HTML and CSS.
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// Weak devices skip the slab. A plain scroll is better than a janky one.
-if (navigator.hardwareConcurrency <= 2 || (navigator.deviceMemory && navigator.deviceMemory <= 2)) root.classList.add('lite')
-
-/* ---------------------------------------------------------------- slab */
 const hero = document.querySelector('[data-hero]')
-const slab = document.querySelector('[data-slab]')
-const slabImg = document.querySelector('[data-slab-img]')
-
-function loadSlab() {
-  if (!slabImg || slabImg.dataset.loading) return
-  slabImg.dataset.loading = '1'
-  slabImg.sizes = '100vw'
-  slabImg.srcset = slabSrcset('slate')
-  slabImg.src = '/img/slab-slate-900.avif'
-  slabImg.decode().then(() => slabImg.setAttribute('data-loaded', ''), () => {})
-}
-
-// The slab's texture is only requested once the visitor starts to scroll.
-if (slab && !reduce && !root.classList.contains('lite')) {
-  const start = () => loadSlab()
-  addEventListener('scroll', start, { once: true, passive: true })
-  if (scrollY > 0) start()
-
-  // Fallback for browsers without scroll-driven animations: one rAF-throttled handler,
-  // attached only while the hero is on screen, writing transforms only (no layout reads in the loop).
-  if (!CSS.supports('animation-timeline: view()') && hero) {
-    const scene = hero.querySelector('.scene')
-    const dim = hero.querySelector('.dim')
-    const slabBody = slab.querySelector('img')
-    let h = innerHeight
-    let ticking = false
-    const smooth = (t) => t * t * (3 - 2 * t)
-    const frame = () => {
-      ticking = false
-      const p = Math.min(1, Math.max(0, scrollY / h))
-      let y = 0
-      let v = 0
-      if (p < 0.56) {
-        const k = 1 - smooth(p / 0.56)
-        y = 100 * k
-        v = 19 * k
-      } else if (p >= 0.62) y = -118 * smooth((p - 0.62) / 0.38)
-      hero.style.opacity = p > 0.585 ? '0' : '1'
-      slab.style.transform = `translateY(calc(${y}% + ${v}vh))`
-      slabBody.style.transform = `translateY(${-7 + 14 * p}%)`
-      const r = Math.min(1, p / 0.56)
-      scene.style.transform = `scale(${1 - 0.06 * r}) translateY(${-3 * r}%)`
-      dim.style.opacity = String(0.55 * Math.min(1, p / 0.52))
-    }
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true
-        requestAnimationFrame(frame)
-      }
-    }
-    addEventListener('resize', () => ((h = innerHeight), onScroll()), { passive: true })
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) addEventListener('scroll', onScroll, { passive: true })
-      else {
-        removeEventListener('scroll', onScroll)
-        slab.style.transform = scrollY > 10 ? 'translateY(-118%)' : 'translateY(calc(100% + 19vh))'
-      }
-      onScroll()
-    }).observe(hero)
-  }
-}
 
 /* ---------------------------------------------------------------- header */
 const header = document.querySelector('[data-header]')

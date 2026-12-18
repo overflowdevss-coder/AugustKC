@@ -46,18 +46,8 @@ const f = 'slate'
     <p class="place label">Toronto <span aria-hidden="true">·</span> GTA</p>
   </div>
   </div>
-  <div class="dim" aria-hidden="true"></div>
 
 </section>
-
-{/* The countertop transition: a stone slab, seen from above, that rises over the hero and
-     slides away to reveal the next section. Driven by native scroll; no scroll hijacking. */}
-<div class="slab" aria-hidden="true" data-slab>
-  <div class="slab-body">
-    <img data-slab-img alt="" width="1800" height="2400" decoding="async" />
-  </div>
-</div>
-
 
 <style>
   .hero {
@@ -80,7 +70,7 @@ const f = 'slate'
     min-height: 32rem;
     overflow: hidden;
     container-type: size;
-    background: var(--slab-base);
+    background: var(--hero-base);
     color: var(--hero-ink);
     isolation: isolate;
   }
@@ -97,7 +87,6 @@ const f = 'slate'
   .scene {
     position: absolute;
     inset: 0;
-    transform-origin: 50% 40%;
   }
   .stage {
     position: absolute;
@@ -147,14 +136,6 @@ const f = 'slate'
   }
   .veil-b {
     background: linear-gradient(to top, rgb(9 14 12 / 0.86) 0%, rgb(9 14 12 / 0.5) 26%, rgb(9 14 12 / 0) 52%);
-  }
-  .dim {
-    position: absolute;
-    inset: 0;
-    z-index: 6;
-    background: #000;
-    opacity: 0;
-    pointer-events: none;
   }
 
   .headline {
@@ -263,177 +244,4 @@ const f = 'slate'
     }
   }
 
-  /* ---------------- Countertop slab ---------------- */
-  .slab {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    pointer-events: none;
-    transform: translateY(calc(100% + 19vh));
-    will-change: transform;
-  }
-  .slab-body {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    background: var(--slab-base);
-    /* No box-shadow here: a shadow on the moving slab, with the texture's parallax layer inside it,
-       makes Chrome redraw the clipped area every frame (measured: ~11% dropped frames vs 0%).
-       The contact shadows are drawn as gradients on .slab::before / ::after instead. */
-  }
-  .slab-body img {
-    position: absolute;
-    inset: -12% 0;
-    width: 100%;
-    height: 124%;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity var(--t-med) var(--ease);
-  }
-  .slab-body img[data-loaded] {
-    opacity: 1;
-  }
-  .slab-body::before,
-  .slab-body::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    z-index: 1;
-  }
-  .slab-body::before {
-    /* leading edge: the polished, eased arris catching the light */
-    top: 0;
-    height: 12px;
-    background: linear-gradient(
-      to bottom,
-      var(--edge-top) 0 1px,
-      color-mix(in srgb, var(--edge-top) 45%, var(--slab-base)) 1px,
-      color-mix(in srgb, var(--edge-top) 14%, transparent) 60%,
-      transparent
-    );
-  }
-  .slab-body::after {
-    /* trailing edge: the slab's sawn face, seen as it lifts away */
-    bottom: 0;
-    height: 18px;
-    background:
-      linear-gradient(to bottom, rgb(255 255 255 / 0.28) 0 1px, rgb(255 255 255 / 0.08) 1px, transparent 40%, rgb(0 0 0 / 0.35)),
-      var(--edge-face);
-  }
-  .slab::before,
-  .slab::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 18vh;
-    pointer-events: none;
-  }
-  .slab::before {
-    bottom: 100%;
-    /* crisp contact shadow in the first 7px, then the soft cast shadow */
-    background: linear-gradient(to top, rgb(0 0 0 / 0.72) 0, rgb(0 0 0 / 0.42) 7px, rgb(0 0 0 / 0.22) 30%, transparent);
-  }
-  .slab::after {
-    top: 100%;
-    background: linear-gradient(to bottom, rgb(0 0 0 / 0.74) 0, rgb(0 0 0 / 0.42) 9px, rgb(0 0 0 / 0.2) 30%, transparent);
-  }
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      :global(main) {
-        timeline-scope: --hero;
-      }
-      .hero {
-        view-timeline: --hero block;
-      }
-      :global(html:not(.lite)) .hero {
-        animation: hero-hide linear both;
-      }
-      :global(html:not(.lite)) .slab {
-        animation: slab-move linear both;
-      }
-      :global(html:not(.lite)) .slab-body img {
-        animation: slab-parallax linear both;
-      }
-      :global(html:not(.lite)) .scene {
-        animation: hero-recede linear both;
-      }
-      :global(html:not(.lite)) .dim {
-        animation: hero-dim linear both;
-      }
-      /* animation-timeline sits in its own rule: CSS minifiers fold it into the `animation` shorthand, which browsers reject */
-      :global(html:not(.lite) body) .hero,
-      :global(html:not(.lite) body) .slab,
-      :global(html:not(.lite) body) .slab-body img,
-      :global(html:not(.lite) body) .scene,
-      :global(html:not(.lite) body) .dim {
-        animation-timeline: --hero;
-        animation-range: exit 0% exit 100%;
-      }
-      :global(html:not(.lite) body) .scene {
-        animation-range: exit 0% exit 56%;
-      }
-      :global(html:not(.lite) body) .dim {
-        animation-range: exit 0% exit 52%;
-      }
-    }
-  }
-  /* Timeline (share of the hero's exit): the slab rises 0 → 56 %, covers 56 → 62 %, lifts away 62 → 100 %.
-     The hero is hidden while covered, so the slab's trailing edge reveals the next section, not the hero. */
-  @keyframes slab-move {
-    0% {
-      /* starts below the fold together with its cast shadow */
-      transform: translateY(calc(100% + 19vh));
-      animation-timing-function: cubic-bezier(0.4, 0, 0.45, 1);
-    }
-    56% {
-      transform: translateY(0);
-    }
-    62% {
-      transform: translateY(0);
-      animation-timing-function: cubic-bezier(0.5, 0, 0.4, 1);
-    }
-    100% {
-      transform: translateY(-118%);
-    }
-  }
-  @keyframes slab-parallax {
-    from {
-      transform: translateY(-7%);
-    }
-    to {
-      transform: translateY(7%);
-    }
-  }
-  @keyframes hero-recede {
-    to {
-      transform: scale(0.94) translateY(-3%);
-    }
-  }
-  @keyframes hero-dim {
-    to {
-      opacity: 0.55;
-    }
-  }
-  @keyframes hero-hide {
-    0%,
-    58% {
-      opacity: 1;
-    }
-    58.5%,
-    100% {
-      opacity: 0;
-    }
-  }
-  /* reduced motion and low-power devices: no slab, a plain scroll */
-  @media (prefers-reduced-motion: reduce) {
-    .slab {
-      display: none;
-    }
-  }
-  :global(.lite) .slab {
-    display: none;
-  }
 </style>
