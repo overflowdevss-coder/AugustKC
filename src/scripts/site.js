@@ -135,6 +135,8 @@ document.querySelectorAll('[data-rail]').forEach((wrap) => {
 
 /* ---------------------------------------------------------------- contact form */
 const form = document.querySelector('[data-contact-form]')
+// JavaScript validates inline; without it the browser's own required-field checks apply
+if (form) form.noValidate = true
 if (form) {
   const status = form.querySelector('[data-form-status]')
   const submit = form.querySelector('[type="submit"]')
@@ -188,7 +190,7 @@ if (form) {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ access_key: key, subject: `New consultation request: ${data.service}`, from_name: 'August KC website', ...data }),
+        body: JSON.stringify({ ...data, access_key: key, subject: `New consultation request: ${data.service}`, from_name: 'August KC website' }),
       })
       const json = await res.json().catch(() => ({}))
       if (!res.ok || json.success === false) throw new Error('send-failed')

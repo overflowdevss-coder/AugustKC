@@ -48,7 +48,7 @@ const { home = false } = Astro.props
   <a class="menu-phone" href={`tel:${BUSINESS.phoneTel}`}>{BUSINESS.phoneDisplay}</a>
 </dialog>
 
-<!-- Thumb-reach primary action on phones, shown once the hero's own button has scrolled away -->
+{/* Thumb-reach primary action on phones, shown once the hero's own button has scrolled away */}
 <a class="btn btn-primary thumb-cta" href="/#contact" data-thumb-cta>Book a consultation</a>
 
 <style>
@@ -258,10 +258,17 @@ const { home = false } = Astro.props
       min-height: 52px;
       box-shadow: 0 12px 30px rgb(0 0 0 / 0.28);
       transform: translateY(calc(100% + 2rem));
-      transition: transform var(--t-med) var(--ease), background-color var(--t-fast) var(--ease);
+      /* hidden = out of the tab order too; visibility flips only after the slide-out ends */
+      visibility: hidden;
+      transition:
+        transform var(--t-med) var(--ease),
+        visibility 0s linear var(--t-med),
+        background-color var(--t-fast) var(--ease);
     }
     .thumb-cta[data-show='true'] {
       transform: none;
+      visibility: visible;
+      transition-delay: 0s;
     }
   }
 </style>

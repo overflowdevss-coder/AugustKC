@@ -5,7 +5,9 @@ import Footer from '../components/Footer.astro'
 import { BUSINESS } from '../data/site.js'
 
 const { title, description, home = false, schema = null } = Astro.props
-const canonical = new URL(Astro.url.pathname, Astro.site ?? BUSINESS.url).href
+// Clean URL: build.format 'file' gives /index.html and /privacy.html; the site serves / and /privacy.
+const path = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/'
+const canonical = new URL(path, Astro.site ?? BUSINESS.url).href
 const ogImage = new URL('/img/og.jpg', Astro.site ?? BUSINESS.url).href
 ---
 

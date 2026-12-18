@@ -28,7 +28,17 @@ const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? ''
     </div>
 
     <div class="panel">
-      <form class="form" novalidate data-contact-form data-key={key} aria-describedby="form-note">
+      <form
+        class="form"
+        method="post"
+        action={key ? 'https://api.web3forms.com/submit' : undefined}
+        data-contact-form
+        data-key={key}
+        aria-describedby="form-note"
+      >
+        {/* Without JavaScript the form posts straight to Web3Forms (never a GET: no personal details in the URL) and the browser checks the required fields */}
+        {key && <input type="hidden" name="access_key" value={key} />}
+        {key && <input type="hidden" name="subject" value="New consultation request" />}
         <p class="note" id="form-note">All fields are required unless marked optional.</p>
 
         <div class="row two">
@@ -86,6 +96,11 @@ const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? ''
             Request a consultation
           </button>
           <p class="status" role="status" data-form-status></p>
+          {!key && (
+            <noscript>
+              <p class="status" data-state="error">Online requests are not connected yet. Please call or email us and we will book you in.</p>
+            </noscript>
+          )}
         </div>
       </form>
 
