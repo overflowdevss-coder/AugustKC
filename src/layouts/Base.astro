@@ -1,0 +1,58 @@
+---
+import '../styles/global.css'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import { BUSINESS } from '../data/site.js'
+
+const { title, description, home = false, schema = null } = Astro.props
+const canonical = new URL(Astro.url.pathname, Astro.site ?? BUSINESS.url).href
+const ogImage = new URL('/img/og.jpg', Astro.site ?? BUSINESS.url).href
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#111a16" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={BUSINESS.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_CA" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+
+    <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+    {home && <link rel="preload" href="/fonts/corinthia-400.woff2" as="font" type="font/woff2" crossorigin />}
+    {
+      home && (
+        <>
+          <link rel="preload" as="image" type="image/avif" media="(orientation: portrait)" imagesrcset="/img/hero-slate-m720.avif 720w, /img/hero-slate-m1080.avif 1080w" imagesizes="100vw" fetchpriority="high" />
+          <link rel="preload" as="image" type="image/avif" media="(orientation: landscape)" imagesrcset="/img/hero-slate-1280.avif 1280w, /img/hero-slate-1920.avif 1920w, /img/hero-slate-2560.avif 2560w" imagesizes="100vw" fetchpriority="high" />
+        </>
+      )
+    }
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header home={home} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/site.js'
+    </script>
+  </body>
+</html>

@@ -1,0 +1,161 @@
+---
+import { SERVICES } from '../data/site.js'
+---
+
+<section class="services section" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="label label--rule">Our services</p>
+      <h2 class="h2" id="services-title">Built with <em>precision.</em></h2>
+      <p class="lead">From the first measurement to the last hinge adjustment, here is what goes into each kind of project.</p>
+    </div>
+
+    <nav class="jump" aria-label="Services">
+      {SERVICES.map((s, i) => <a href={`#${s.id}`}><span aria-hidden="true">0{i + 1}</span> {s.title}</a>)}
+    </nav>
+
+    {
+      SERVICES.map((s, i) => (
+        <article class="service" id={s.id} aria-labelledby={`${s.id}-title`}>
+          <div class="side">
+            <span class="index" aria-hidden="true">0{i + 1}</span>
+            <h3 class="title" id={`${s.id}-title`}>{s.title}</h3>
+            <p class="intro">{s.intro}</p>
+            <a class="ask" href="#contact">
+              Ask about {s.title.toLowerCase()}
+              <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+            </a>
+          </div>
+          <dl class="points">
+            {s.points.map(([t, d]) => (
+              <div class="point reveal">
+                <dt>{t}</dt>
+                <dd>{d}</dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .services {
+    background: var(--bg);
+  }
+  .head {
+    display: grid;
+    gap: var(--s3);
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: var(--s5) 0 var(--s4);
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.125rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  }
+  .jump a span {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .jump a:hover {
+    border-color: var(--accent);
+  }
+  .jump a:active {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+
+  .service {
+    display: grid;
+    gap: var(--s4) var(--s6);
+    padding-block: var(--s6);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 5rem;
+  }
+  @media (min-width: 960px) {
+    .service {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+    .side {
+      position: sticky;
+      top: 7rem;
+      align-self: start;
+    }
+  }
+  .index {
+    font: 400 1.5rem/1 var(--serif);
+    color: var(--accent);
+  }
+  .title {
+    margin-top: var(--s2);
+    font-size: var(--fs-h3);
+    line-height: 1.02;
+  }
+  @media (min-width: 960px) {
+    .title {
+      font-size: clamp(2.6rem, 1.5rem + 2.4vw, 4rem);
+    }
+  }
+  .intro {
+    margin-top: var(--s3);
+    color: var(--muted);
+    max-width: 44ch;
+  }
+  .ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    margin-top: var(--s3);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .ask svg {
+    width: 1.1em;
+    height: 1.1em;
+    transition: transform var(--t-fast) var(--ease);
+  }
+  .ask:hover svg {
+    transform: translateX(3px);
+  }
+  .points {
+    margin: 0;
+    display: grid;
+  }
+  .point {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding: var(--s3) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .point:first-child {
+    padding-top: 0;
+  }
+  @media (min-width: 640px) {
+    .point {
+      grid-template-columns: 12rem 1fr;
+    }
+  }
+  .point dt {
+    font: 400 1.5rem/1.15 var(--serif);
+  }
+  .point dd {
+    margin: 0;
+    max-width: 62ch;
+  }
+</style>

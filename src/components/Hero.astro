@@ -1,0 +1,440 @@
+---
+import { BUSINESS } from '../data/site.js'
+import { photoPicture, islandPicture } from '../lib/hero-images.js'
+const f = 'slate'
+---
+
+<!--
+  Three layers share one "stage": a box sized exactly like `object-fit: cover` would size the photo.
+  1. the kitchen photo   2. the real <h1>   3. the island cut-out from the same photo, same box.
+  The headline is placed in the same coordinates, so the island covers the lower quarter of
+  "Kitchens" at every viewport size, without JavaScript.
+-->
+<section class="hero" id="top" aria-labelledby="hero-title" data-hero>
+  <div class="scene">
+  <div class="stage" data-photo-stage>
+    <div class="layer" set:html={photoPicture(f, { eager: true })} />
+  </div>
+
+  <div class="veil" aria-hidden="true"></div>
+
+  <h1 class="headline" id="hero-title">
+    <span class="l1"><span class="script">Unforgettable</span></span>{' '}
+    <span class="k">kitchens</span>
+  </h1>
+
+  <div class="stage stage--island" aria-hidden="true">
+    <div class="island-box" data-island-box>
+      <div class="layer" set:html={islandPicture(f, { eager: true })} />
+    </div>
+  </div>
+
+  <div class="veil-b" aria-hidden="true"></div>
+
+  <div class="hero-copy">
+    <p class="sub">Custom kitchens, countertops and closets, designed with purpose.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#contact" data-hero-cta>
+        Book a design consultation
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+      </a>
+      <a class="phone" href={`tel:${BUSINESS.phoneTel}`}>
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="2.5" width="8" height="15" rx="2" /><path d="M9 15h2" /></svg>
+        {BUSINESS.phoneDisplay}
+      </a>
+    </div>
+    <p class="place label">Toronto <span aria-hidden="true">·</span> GTA</p>
+  </div>
+  </div>
+  <div class="dim" aria-hidden="true"></div>
+
+</section>
+
+<!-- The countertop transition: a stone slab, seen from above, that rises over the hero and
+     slides away to reveal the next section. Driven by native scroll; no scroll hijacking. -->
+<div class="slab" aria-hidden="true" data-slab>
+  <div class="slab-body">
+    <img data-slab-img alt="" width="1800" height="2400" decoding="async" />
+  </div>
+</div>
+
+
+<style>
+  .hero {
+    /* Geometry of the source photo (see assets-src/geometry.json) */
+    --ar: 1.777778; /* 5440 / 3060 */
+    --line: 0.57092; /* countertop back edge: 1747 / 3060 */
+    --ix: 25.9559%;
+    --iy: 56.3072%;
+    --iw: 64.1176%;
+    --ih: 43.6928%;
+    --px: 0.5;
+    --py: 0.5;
+    --sw: max(100cqw, 100cqh * var(--ar));
+    --sh: max(100cqh, 100cqw / var(--ar));
+    --line-y: calc((100cqh - var(--sh)) * var(--py) + var(--sh) * var(--line));
+    --fk: min(13cqw, 24cqh);
+
+    position: relative;
+    height: 100svh;
+    min-height: 32rem;
+    overflow: hidden;
+    container-type: size;
+    background: var(--slab-base);
+    color: var(--hero-ink);
+    isolation: isolate;
+  }
+  @media (orientation: portrait) {
+    .hero {
+      --ar: 0.588235; /* 1800 / 3060 */
+      --ix: 20.1111%;
+      --iw: 79.8889%;
+      --fk: min(21cqw, 10.5cqh);
+      min-height: 36rem;
+    }
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 40%;
+  }
+  .stage {
+    position: absolute;
+    width: var(--sw);
+    height: var(--sh);
+    left: calc((100cqw - var(--sw)) * var(--px));
+    top: calc((100cqh - var(--sh)) * var(--py));
+    z-index: 0;
+  }
+  .stage--island {
+    z-index: 3;
+    pointer-events: none;
+  }
+  .island-box {
+    position: absolute;
+    left: var(--ix);
+    top: var(--iy);
+    width: var(--iw);
+    height: var(--ih);
+  }
+  .layer,
+  .layer :global(picture),
+  .layer :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .layer :global(img) {
+    object-fit: fill;
+  }
+
+  .veil,
+  .veil-b {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .veil {
+    z-index: 1;
+  }
+  .veil-b {
+    z-index: 4;
+  }
+  .veil {
+    background: linear-gradient(90deg, rgb(9 14 12 / 0.72) 0%, rgb(9 14 12 / 0.46) 38%, rgb(9 14 12 / 0.12) 62%, rgb(9 14 12 / 0) 78%);
+  }
+  .veil-b {
+    background: linear-gradient(to top, rgb(9 14 12 / 0.86) 0%, rgb(9 14 12 / 0.5) 26%, rgb(9 14 12 / 0) 52%);
+  }
+  .dim {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .headline {
+    position: absolute;
+    z-index: 2;
+    left: var(--gutter);
+    top: calc(var(--line-y) - 1.195em + var(--nudge, -0.025em));
+    font-size: var(--fk);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--hero-ink);
+  }
+  .l1,
+  .k {
+    display: block;
+    white-space: nowrap;
+  }
+  /* The one script accent on the site. .l1 keeps the box the serif line had (0.6em tall),
+     so "Kitchens" stays on the counter line; the script word sits on its floor and may overhang. */
+  .l1 {
+    font-size: 0.6em;
+    height: 1em;
+    margin-bottom: -0.1em;
+    display: flex;
+    align-items: flex-end;
+  }
+  .script {
+    font-family: var(--script);
+    font-size: var(--script-size, 1.75em);
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-left: -0.04em;
+    transform: translateY(var(--script-y, 0.2em));
+  }
+  .k {
+    color: var(--hero-word);
+    letter-spacing: -0.005em;
+  }
+  @media (orientation: portrait) {
+    .l1 {
+      font-size: 0.56em;
+    }
+  }
+
+  .hero-copy {
+    position: absolute;
+    z-index: 5;
+    left: var(--gutter);
+    right: var(--gutter);
+    top: calc(var(--line-y) + var(--fk) * 0.22 + clamp(0.75rem, 2.5cqh, 1.75rem));
+    max-width: 31rem;
+    color: var(--hero-sub);
+  }
+  .sub {
+    font: 400 clamp(1.375rem, 1rem + 1.2cqw, 2rem) / 1.15 var(--serif);
+    max-width: 22ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s3);
+    margin-top: clamp(1rem, 3cqh, 1.75rem);
+  }
+  .phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    color: var(--hero-sub);
+  }
+  .phone svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .phone:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .place {
+    margin-top: clamp(0.75rem, 2.5cqh, 1.5rem);
+    color: var(--hero-sub);
+    opacity: 0.85;
+  }
+
+  @media (orientation: portrait) and (max-width: 600px) {
+    .hero-copy .actions .btn {
+      flex: 1 1 100%;
+    }
+  }
+  @media (orientation: portrait) {
+    .hero-copy .actions {
+      gap: 0.25rem 1rem;
+    }
+    .place {
+      display: none;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .place {
+      display: none;
+    }
+  }
+
+  /* ---------------- Countertop slab ---------------- */
+  .slab {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    transform: translateY(calc(100% + 19vh));
+    will-change: transform;
+  }
+  .slab-body {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--slab-base);
+    /* crisp contact shadow on both edges, soft light falloff across the stone */
+    box-shadow:
+      0 -3px 8px rgb(0 0 0 / 0.45),
+      0 4px 10px rgb(0 0 0 / 0.5),
+      inset 0 0 140px rgb(0 0 0 / 0.28);
+  }
+  .slab-body img {
+    position: absolute;
+    inset: -12% 0;
+    width: 100%;
+    height: 124%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--t-med) var(--ease);
+  }
+  .slab-body img[data-loaded] {
+    opacity: 1;
+  }
+  .slab-body::before,
+  .slab-body::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 1;
+  }
+  .slab-body::before {
+    /* leading edge: the polished, eased arris catching the light */
+    top: 0;
+    height: 12px;
+    background: linear-gradient(
+      to bottom,
+      var(--edge-top) 0 1px,
+      color-mix(in srgb, var(--edge-top) 45%, var(--slab-base)) 1px,
+      color-mix(in srgb, var(--edge-top) 14%, transparent) 60%,
+      transparent
+    );
+  }
+  .slab-body::after {
+    /* trailing edge: the slab's sawn face, seen as it lifts away */
+    bottom: 0;
+    height: 18px;
+    background:
+      linear-gradient(to bottom, rgb(255 255 255 / 0.28) 0 1px, rgb(255 255 255 / 0.08) 1px, transparent 40%, rgb(0 0 0 / 0.35)),
+      var(--edge-face);
+  }
+  .slab::before,
+  .slab::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 18vh;
+    pointer-events: none;
+  }
+  .slab::before {
+    bottom: 100%;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.22) 30%, transparent);
+  }
+  .slab::after {
+    top: 100%;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.2) 30%, transparent);
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(main) {
+        timeline-scope: --hero;
+      }
+      .hero {
+        view-timeline: --hero block;
+      }
+      :global(html:not(.lite)) .hero {
+        animation: hero-hide linear both;
+      }
+      :global(html:not(.lite)) .slab {
+        animation: slab-move linear both;
+      }
+      :global(html:not(.lite)) .slab-body img {
+        animation: slab-parallax linear both;
+      }
+      :global(html:not(.lite)) .scene {
+        animation: hero-recede linear both;
+      }
+      :global(html:not(.lite)) .dim {
+        animation: hero-dim linear both;
+      }
+      /* animation-timeline sits in its own rule: CSS minifiers fold it into the `animation` shorthand, which browsers reject */
+      :global(html:not(.lite) body) .hero,
+      :global(html:not(.lite) body) .slab,
+      :global(html:not(.lite) body) .slab-body img,
+      :global(html:not(.lite) body) .scene,
+      :global(html:not(.lite) body) .dim {
+        animation-timeline: --hero;
+        animation-range: exit 0% exit 100%;
+      }
+      :global(html:not(.lite) body) .scene {
+        animation-range: exit 0% exit 56%;
+      }
+      :global(html:not(.lite) body) .dim {
+        animation-range: exit 0% exit 52%;
+      }
+    }
+  }
+  /* Timeline (share of the hero's exit): the slab rises 0 → 56 %, covers 56 → 62 %, lifts away 62 → 100 %.
+     The hero is hidden while covered, so the slab's trailing edge reveals the next section, not the hero. */
+  @keyframes slab-move {
+    0% {
+      /* starts below the fold together with its cast shadow */
+      transform: translateY(calc(100% + 19vh));
+      animation-timing-function: cubic-bezier(0.4, 0, 0.45, 1);
+    }
+    56% {
+      transform: translateY(0);
+    }
+    62% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.4, 1);
+    }
+    100% {
+      transform: translateY(-118%);
+    }
+  }
+  @keyframes slab-parallax {
+    from {
+      transform: translateY(-7%);
+    }
+    to {
+      transform: translateY(7%);
+    }
+  }
+  @keyframes hero-recede {
+    to {
+      transform: scale(0.94) translateY(-3%);
+    }
+  }
+  @keyframes hero-dim {
+    to {
+      opacity: 0.55;
+    }
+  }
+  @keyframes hero-hide {
+    0%,
+    58% {
+      opacity: 1;
+    }
+    58.5%,
+    100% {
+      opacity: 0;
+    }
+  }
+  /* reduced motion and low-power devices: no slab, a plain scroll */
+  @media (prefers-reduced-motion: reduce) {
+    .slab {
+      display: none;
+    }
+  }
+  :global(.lite) .slab {
+    display: none;
+  }
+</style>

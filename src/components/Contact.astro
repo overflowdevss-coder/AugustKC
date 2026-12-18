@@ -1,0 +1,333 @@
+---
+import { BUSINESS, SERVICES } from '../data/site.js'
+// Web3Forms public access key (safe in the page). Unset = the form says plainly that it is not connected yet.
+const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? ''
+---
+
+<section class="contact section" id="contact" aria-labelledby="contact-title">
+  <div class="wrap grid">
+    <div class="intro reveal">
+      <p class="label label--rule">Book a consultation</p>
+      <h2 class="h2" id="contact-title">Let’s talk about<br /><em class="script">your space.</em></h2>
+      <p class="lead">Tell us what you are planning. We reply to arrange a time to look at your space and talk it through, with samples.</p>
+
+      <dl class="direct">
+        <div>
+          <dt>Call</dt>
+          <dd><a href={`tel:${BUSINESS.phoneTel}`}>{BUSINESS.phoneDisplay}</a></dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a></dd>
+        </div>
+        <div>
+          <dt>Serving</dt>
+          <dd>{BUSINESS.area}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="panel">
+      <form class="form" novalidate data-contact-form data-key={key} aria-describedby="form-note">
+        <p class="note" id="form-note">All fields are required unless marked optional.</p>
+
+        <div class="row two">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error" />
+            <p class="error" id="name-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="phone">Phone <span class="opt">(optional)</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="phone-error" />
+            <p class="error" id="phone-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="row two">
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" />
+            <p class="error" id="email-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="neighbourhood">Neighbourhood <span class="opt">(optional)</span></label>
+            <input id="neighbourhood" name="neighbourhood" type="text" autocomplete="address-level2" placeholder="e.g. Leslieville" />
+            <p class="error"></p>
+          </div>
+        </div>
+
+        <fieldset class="field services" aria-describedby="service-error">
+          <legend>Service</legend>
+          <div class="chips">
+            {
+              [...SERVICES.map((s) => s.title), 'Not sure yet'].map((t, i) => (
+                <label class="chip">
+                  <input type="radio" name="service" value={t} required={i === 0} />
+                  <span>{t}</span>
+                </label>
+              ))
+            }
+          </div>
+          <p class="error" id="service-error" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="message">About your project</label>
+          <textarea id="message" name="message" rows="5" required aria-describedby="message-error message-hint"></textarea>
+          <p class="hint" id="message-hint">The room, rough size, what you would like to change, and when.</p>
+          <p class="error" id="message-error" aria-live="polite"></p>
+        </div>
+
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="submit-row">
+          <button class="btn btn-primary" type="submit">
+            Request a consultation
+          </button>
+          <p class="status" role="status" data-form-status></p>
+        </div>
+      </form>
+
+      <div class="success" data-form-success hidden tabindex="-1">
+        <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="24" cy="24" r="21" /><path d="m15 24.5 6 6 12-13" /></svg>
+        <h3>Thank you, <span data-success-name></span>.</h3>
+        <p>Your request has been sent. We will be in touch to book a time. If it is urgent, call <a href={`tel:${BUSINESS.phoneTel}`}>{BUSINESS.phoneDisplay}</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    background: var(--surface);
+  }
+  .grid {
+    display: grid;
+    gap: var(--s6);
+  }
+  @media (min-width: 1000px) {
+    .grid {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--s7);
+    }
+  }
+  .intro .h2 {
+    margin: var(--s3) 0;
+  }
+  .direct {
+    margin: var(--s5) 0 0;
+    display: grid;
+    gap: 0;
+  }
+  .direct div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: var(--s2);
+    padding: var(--s2) 0;
+    border-top: 1px solid var(--line);
+  }
+  .direct dt {
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 0.25em;
+  }
+  .direct dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  /* 44px tap area; the negative margin keeps the row height. */
+  .direct a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: -10px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .panel {
+    padding: clamp(1.25rem, 0.5rem + 3vw, 3rem);
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .form {
+    display: grid;
+    gap: var(--s3);
+  }
+  .note {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .row.two {
+    display: grid;
+    gap: var(--s3);
+  }
+  @media (min-width: 640px) {
+    .row.two {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .field {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  label,
+  legend {
+    padding: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  legend {
+    margin-bottom: 0.5rem;
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  input[type='text'],
+  input[type='tel'],
+  input[type='email'],
+  textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.875rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.0625rem;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 9rem;
+    line-height: 1.5;
+  }
+  input::placeholder {
+    color: color-mix(in srgb, var(--muted) 80%, transparent);
+  }
+  input:hover,
+  textarea:hover {
+    border-color: color-mix(in srgb, var(--ink) 50%, transparent);
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  [aria-invalid='true'] {
+    border-color: #d9534f !important;
+  }
+  .error {
+    min-height: 0;
+    font-size: 0.9375rem;
+    color: #f19a8f;
+  }
+  .error:empty {
+    display: none;
+  }
+  .hint {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip {
+    position: relative;
+    font-weight: 400;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.125rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 999px;
+    transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .chip:hover span {
+    border-color: var(--accent);
+  }
+  .chip input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .services[aria-invalid='true'] .chip span {
+    border-color: #d9534f;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+  }
+  .submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s3);
+    margin-top: var(--s1);
+  }
+  .submit-row .btn {
+    min-height: 52px;
+    padding-inline: 2rem;
+  }
+  .status {
+    font-size: 0.9375rem;
+    max-width: 40ch;
+  }
+  .status[data-state='error'] {
+    color: #f19a8f;
+  }
+  .status[data-state='sending'] {
+    color: var(--muted);
+  }
+
+  .success {
+    display: grid;
+    gap: var(--s2);
+    justify-items: start;
+    padding: var(--s4) 0;
+  }
+  .success:focus {
+    outline: none;
+  }
+  .success svg {
+    width: 3.5rem;
+    height: 3.5rem;
+    color: var(--accent);
+  }
+  .success h3 {
+    font-size: var(--fs-h3);
+  }
+  .success p {
+    max-width: 46ch;
+    color: var(--muted);
+  }
+</style>

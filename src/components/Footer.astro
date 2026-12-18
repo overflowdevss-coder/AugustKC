@@ -1,0 +1,124 @@
+---
+import { BUSINESS, NAV } from '../data/site.js'
+const year = new Date().getFullYear()
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="top">
+      <a class="mark" href="/" aria-label={`${BUSINESS.name}, home`}>
+        <span class="a" aria-hidden="true">A</span>
+        <span class="name">August KC</span>
+      </a>
+      <p class="tag">Custom kitchens, countertops and closets for {BUSINESS.area}.</p>
+    </div>
+
+    <div class="cols">
+      <nav aria-label="Footer">
+        <p class="h">Explore</p>
+        <ul>
+          {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <div>
+        <p class="h">Contact</p>
+        <ul>
+          <li><a href={`tel:${BUSINESS.phoneTel}`}>{BUSINESS.phoneDisplay}</a></li>
+          <li><a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a></li>
+          <li>{BUSINESS.area}</li>
+        </ul>
+      </div>
+      <div>
+        <p class="h">Legal</p>
+        <ul>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="base">
+      <p>© {year} August KC</p>
+      <p>Images marked “Concept rendering” or “Placeholder image” are illustrations.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding: var(--s7) 0 calc(var(--s4) + 5rem);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 961px) {
+    .footer {
+      padding-bottom: var(--s4);
+    }
+  }
+  .top {
+    display: grid;
+    gap: var(--s2);
+    margin-bottom: var(--s6);
+  }
+  .mark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.875rem;
+    text-decoration: none;
+    width: fit-content;
+  }
+  .a {
+    font: 400 4rem/0.8 var(--serif);
+    color: var(--accent);
+  }
+  .name {
+    font: 400 1.75rem/1 var(--serif);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  .tag {
+    color: var(--muted);
+    max-width: 40ch;
+  }
+  .cols {
+    display: grid;
+    gap: var(--s4);
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    padding-bottom: var(--s5);
+  }
+  .h {
+    margin-bottom: var(--s1);
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li a,
+  li {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  li a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s1) var(--s4);
+    padding-top: var(--s3);
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro'
+import Hero from '../components/Hero.astro'
+import Jobs from '../components/Jobs.astro'
+import Work from '../components/Work.astro'
+import Services from '../components/Services.astro'
+import CtaBand from '../components/CtaBand.astro'
+import Contact from '../components/Contact.astro'
+import { BUSINESS, SERVICES } from '../data/site.js'
+
+const site = Astro.site?.href ?? BUSINESS.url + '/'
+
+// Only facts the brief states: name, what they do, where. No address, phone, reviews or prices
+// until August KC confirms them.
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'HomeAndConstructionBusiness',
+      '@id': `${site}#business`,
+      name: BUSINESS.name,
+      url: site,
+      image: `${site}img/og.jpg`,
+      description: 'Custom kitchens, countertops and custom closets in Toronto and the Greater Toronto Area.',
+      areaServed: [
+        { '@type': 'City', name: 'Toronto' },
+        { '@type': 'AdministrativeArea', name: 'Greater Toronto Area' },
+      ],
+      makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@id': `${site}#${s.id}` } })),
+    },
+    ...SERVICES.map((s) => ({
+      '@type': 'Service',
+      '@id': `${site}#${s.id}`,
+      name: s.title,
+      serviceType: s.title,
+      description: s.intro,
+      provider: { '@id': `${site}#business` },
+      areaServed: 'Toronto and the Greater Toronto Area',
+    })),
+    {
+      '@type': 'WebSite',
+      '@id': `${site}#website`,
+      url: site,
+      name: BUSINESS.name,
+      publisher: { '@id': `${site}#business` },
+    },
+  ],
+}
+---
+
+<Base
+  home
+  title="August KC | Custom kitchens, countertops & closets in Toronto"
+  description="Custom kitchens, stone countertops and custom closets, designed and built for homes across Toronto and the GTA. Book a design consultation with August KC."
+  schema={schema}
+>
+  <Hero />
+  <Jobs />
+  <Work />
+  <Services />
+  <CtaBand />
+  <Contact />
+</Base>

@@ -1,0 +1,265 @@
+---
+import { WORK } from '../data/site.js'
+const anyConcept = WORK.some((w) => w.concept)
+---
+
+<section class="work section" id="mission" aria-labelledby="mission-title" data-rail>
+  <div class="wrap">
+    <div class="head reveal">
+      <div>
+        <p class="label label--rule">Our mission</p>
+        <h2 class="h2" id="mission-title">Timeless design.<br /><em>Lasting quality.</em></h2>
+      </div>
+      <div class="controls">
+        <button class="arrow" type="button" data-rail-prev aria-controls="work-rail">
+          <span class="sr-only">Previous project</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5m4-4-4 4 4 4" /></svg>
+        </button>
+        <button class="arrow" type="button" data-rail-next aria-controls="work-rail">
+          <span class="sr-only">Next project</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <ul class="rail" id="work-rail" role="list" tabindex="0" aria-label="Projects" data-rail-track>
+      {
+        WORK.map((w) => (
+          <li class="item">
+            <figure>
+              <div class="frame">
+                <picture>
+                  <source type="image/avif" srcset={`/img/work/${w.image}-800.avif 800w, /img/work/${w.image}-1400.avif 1400w`} sizes="(min-width: 900px) 46vw, 86vw" />
+                  <img
+                    src={`/img/work/${w.image}-800.webp`}
+                    srcset={`/img/work/${w.image}-800.webp 800w, /img/work/${w.image}-1400.webp 1400w`}
+                    sizes="(min-width: 900px) 46vw, 86vw"
+                    alt={w.alt}
+                    width="1400"
+                    height="1050"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+                {w.concept && <span class="chip">Concept rendering</span>}
+              </div>
+              <figcaption>
+                <p class="cat label">{w.category}</p>
+                <h3 class="title">{w.title}</h3>
+                <dl class="facts">
+                  <div>
+                    <dt>Materials</dt>
+                    <dd>{w.materials}</dd>
+                  </div>
+                  {w.neighbourhood && (
+                    <div>
+                      <dt>Neighbourhood</dt>
+                      <dd>{w.neighbourhood}</dd>
+                    </div>
+                  )}
+                  {w.timeline && (
+                    <div>
+                      <dt>Timeline</dt>
+                      <dd>{w.timeline}</dd>
+                    </div>
+                  )}
+                </dl>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  {
+    anyConcept && (
+      <div class="wrap">
+        <p class="note">
+          Projects marked “Concept rendering” are design renderings, not completed client projects. Photographs of finished August KC projects, with
+          their neighbourhood and timeline, will replace them.
+        </p>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .work {
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s4);
+    margin-bottom: var(--s5);
+  }
+  .head .h2 {
+    margin-top: var(--s3);
+  }
+  .controls {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .arrow {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  }
+  .arrow svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  .arrow:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .arrow:active {
+    transform: scale(0.94);
+  }
+  @media (max-width: 700px) {
+    .controls {
+      display: none;
+    }
+  }
+
+  .rail {
+    --inset: max(var(--gutter), (100vw - var(--max)) / 2);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86vw, 40rem);
+    gap: var(--s3);
+    margin: 0;
+    padding: 0 var(--inset) var(--s2);
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--inset);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (min-width: 900px) {
+    .rail {
+      grid-auto-columns: min(46vw, 44rem);
+    }
+  }
+  .item {
+    scroll-snap-align: start;
+  }
+  figure {
+    margin: 0;
+  }
+  .frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+  .frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.04);
+    transition: transform 900ms var(--ease);
+  }
+  .item:hover .frame img {
+    transform: scale(1.1);
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* image unveils as it slides into the rail */
+      .frame {
+        animation: unveil linear both;
+      }
+      /* animation-timeline sits in its own rule: CSS minifiers fold it into the `animation` shorthand, which browsers reject */
+      :global(html) .frame {
+        animation-timeline: view(inline);
+        animation-range: entry 0% entry 80%;
+      }
+    }
+  }
+  @keyframes unveil {
+    from {
+      clip-path: inset(0 0 0 30% round var(--radius));
+    }
+    to {
+      clip-path: inset(0 0 0 0 round var(--radius));
+    }
+  }
+  .chip {
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: rgb(14 13 12 / 0.78);
+    color: #f2ede4;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  figcaption {
+    padding: var(--s3) 0.25rem 0;
+  }
+  .title {
+    margin-top: 0.5rem;
+    font-size: var(--fs-h3);
+    line-height: 1.05;
+  }
+  .facts {
+    margin: var(--s2) 0 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: var(--s2);
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .facts dt {
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 0.2em;
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .note {
+    margin-top: var(--s5);
+    max-width: 68ch;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  @media (max-width: 520px) {
+    .facts div {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+import Legal from '../layouts/Legal.astro'
+import { BUSINESS } from '../data/site.js'
+---
+
+<Legal title="Terms of use" description="The terms that apply when you use the August KC website." updated="December 2026">
+  <p>By using this website you agree to these terms.</p>
+
+  <h2>Information on this site</h2>
+  <p>We describe our services and the materials and methods available as accurately as we can. Every project is different: the scope, materials, schedule and price of your project are set out in your own written quote, which takes precedence over anything on this site.</p>
+
+  <h2>Images</h2>
+  <p>Images marked “Concept rendering” are design illustrations, not photographs of completed projects. The kitchen shown at the top of the page and the images marked “Placeholder image” are also illustrations.</p>
+
+  <h2>Requests sent through the site</h2>
+  <p>Sending the consultation form does not create a contract. We reply to arrange a consultation; any work begins only once a written agreement is in place.</p>
+
+  <h2>Content</h2>
+  <p>The text, images and design of this site belong to August KC. Please do not reuse them without permission.</p>
+
+  <h2>Questions</h2>
+  <p>Email <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> or call <a href={`tel:${BUSINESS.phoneTel}`}>{BUSINESS.phoneDisplay}</a>.</p>
+</Legal>
